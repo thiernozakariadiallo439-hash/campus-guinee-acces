@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Campus Guinée · Ouverture</title>
+<!-- Page fixe d'accès : elle essaie l'adresse Internet du site ; si elle ne répond pas, elle ouvre l'adresse Wi-Fi.
+     La page voulue est écrite après « # » : cette partie de l'adresse n'est jamais envoyée au serveur qui héberge cette page. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px 14px;background:linear-gradient(180deg,#EAF2FF,#F7FAFF 60%);font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#0B1B4A}
+main{width:min(30rem,100%);overflow:hidden;border:1px solid #D7E4F8;border-radius:24px;background:#fff;box-shadow:0 30px 60px -34px rgba(11,67,174,.6)}
+.logo{display:flex;align-items:center;justify-content:center;padding:20px 22px 18px}
+.logo img{display:block;width:auto;height:50px}
+.logo b{font-size:22px;letter-spacing:-.01em}.logo b i{color:#0B57E3;font-style:normal}
+.bandeau{position:relative;padding:34px 22px 38px;overflow:hidden;color:#fff;text-align:center;background:linear-gradient(110deg,#0A2F86,#0B43AE 52%,#0D6BFF)}
+.bandeau::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 120' preserveAspectRatio='none'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.1' d='M0 120V96C90 104 150 78 206 44 256 14 306 2 360 0V120Z'/%3E%3Cpath opacity='.14' d='M96 120C170 112 214 84 256 60 294 40 326 32 360 30V120Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;pointer-events:none}
+.tete{position:relative;z-index:1;display:grid;justify-items:center;gap:14px}
+.tete svg{width:54px;height:54px}
+h1{margin:0;font-size:clamp(21px,6vw,27px);line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+.corps{padding:24px 22px 26px;text-align:center}
+p{margin:0;color:#43536F;font-size:16px;line-height:1.6;text-wrap:pretty}
+.etat{display:flex;align-items:center;justify-content:center;gap:9px;margin:16px 0 0;color:#0B43AE;font-size:14px;font-weight:600}
+.etat i{flex:none;width:9px;height:9px;border-radius:50%;background:#0D6BFF}
+.bt,.bt:hover,.bt:active{background-color:#0B43AE;background-image:linear-gradient(100deg,#0A2F86,#0B43AE 50%,#0D6BFF);color:#fff}
+.bt{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin:22px 0 0;border:0;border-radius:15px;box-shadow:0 14px 26px -12px rgba(13,85,208,.85);font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.bt svg{width:20px;height:20px}
+.bt:focus-visible{outline:3px solid #9CC2FF;outline-offset:2px}
+/* la lumière qui va et vient sur le bouton bleu, comme sur les onglets choisis du site */
+.bt::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 68%) 130% 0/260% 100% no-repeat}
+@media (prefers-reduced-motion:no-preference){.bt::after{animation:reflet 2.2s ease-in-out infinite alternate}}
+@keyframes reflet{from{background-position:130% 0}to{background-position:-30% 0}}
+.autre{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin:12px 0 0;border:1.5px solid #BFD3F5;border-radius:15px;background:#fff;color:#0A2F86;font:700 16px/1.2 Inter,"Segoe UI",system-ui,sans-serif;text-decoration:none}
+.autre:hover{background:#EEF4FF}.autre:focus-visible{outline:3px solid #9CC2FF;outline-offset:2px}
+.bt.tourne>svg{animation:tour 1.1s linear infinite}@keyframes tour{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="logo.png" alt="Campus Guinée"></div>
+  <div class="bandeau"><div class="tete">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+    <h1 id="titre">Ouverture de votre page</h1>
+  </div></div>
+  <div class="corps">
+    <p id="texte" role="status" aria-live="polite">Nous cherchons l’adresse qui répond. Cela prend quelques secondes.</p>
+    <a class="bt tourne" id="internet" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span id="libelle">Recherche en cours</span></a>
+    <a class="autre" id="wifi" href="#" hidden>Ouvrir par le Wi-Fi du site</a>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); }, ATTENTE = 12000, adresses = null, occupe = false;
+  function dire(titre, texte, libelle, tourne) {
+    $('titre').textContent = titre; $('texte').textContent = texte; $('libelle').textContent = libelle;
+    $('internet').classList.toggle('tourne', !!tourne);
+  }
+  /* la page voulue : seulement une page du site, jamais une autre adresse */
+  function chemin() {
+    var c = location.hash.slice(1);
+    return /^\/(public|private)\/([a-z0-9._-]+\.(php|html))?([?#][^\s<>"'\\]*)?$/i.test(c) ? c : '/public/index.php';
+  }
+  function lire(url, options) {
+    var arret = new AbortController(), minuteur = setTimeout(function () { arret.abort(); }, ATTENTE);
+    return fetch(url, Object.assign({ cache: 'no-store', credentials: 'omit', signal: arret.signal }, options || {}))
+      .then(function (r) { if (!r.ok) { throw new Error('refus'); } return r.text(); })
+      .finally(function () { clearTimeout(minuteur); });
+  }
+  function valider(texte) {
+    var j = JSON.parse(texte);
+    var t = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(j.tunnel || '') ? j.tunnel : '';
+    var w = /^http:\/\/(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}$/.test(j.wifi || '') ? j.wifi : '';
+    if (!t && !w) { throw new Error('vide'); }
+    return { tunnel: t ? t + '/cursus-maths' : '', wifi: w ? w + '/cursus-maths' : '' };
+  }
+  /* l'adresse du jour : lue à la source (toujours fraîche), sinon la copie voisine de cette page */
+  function trouver() {
+    var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), depot = location.pathname.split('/')[1];
+    var copie = function () { return lire('adresse.json?t=' + Date.now()).then(valider); };
+    if (!m || !depot) { return copie(); }
+    return lire('https://api.github.com/repos/' + m[1] + '/' + depot + '/contents/adresse.json', { headers: { Accept: 'application/vnd.github.raw+json' } }).then(valider).catch(copie);
+  }
+  function dejaWifi(v) {   /* revenu en arrière après un essai Wi-Fi : on ne le renvoie pas dans la même impasse */
+    try { if (v) { sessionStorage.setItem('cg-wifi', String(Date.now())); } return Date.now() - Number(sessionStorage.getItem('cg-wifi') || 0) < 120000; } catch (e) { return false; }
+  }
+  function ouvrir() {
+    if (occupe) { return; }
+    occupe = true;
+    var fini = function () { occupe = false; };
+    dire('Ouverture de votre page', 'Nous cherchons l’adresse qui répond. Cela prend quelques secondes.', 'Recherche en cours', true);
+    trouver().then(function (a) {
+      adresses = a;
+      $('wifi').hidden = !a.wifi; $('wifi').href = a.wifi ? a.wifi + chemin() : '#';
+      if (!a.tunnel) { throw new Error('sans tunnel'); }
+      return lire(a.tunnel + '/public/acces-ping.php').then(function (r) { if (r !== 'campus-ok') { throw new Error('autre'); } location.replace(a.tunnel + chemin()); });
+    }).catch(function () {
+      fini();
+      if (navigator.onLine === false) { dire('Pas de connexion Internet', 'Activez le Wi-Fi ou les données mobiles, puis réessayez.', 'Réessayer'); return; }
+      if (adresses && adresses.wifi && !dejaWifi()) {
+        dejaWifi(true);
+        dire('Ouverture par le Wi-Fi', 'L’adresse Internet ne répond pas. Nous ouvrons votre page par le Wi-Fi du site.', 'Réessayer');
+        location.href = adresses.wifi + chemin();
+        return;
+      }
+      dire('Le site ne répond pas', 'L’ordinateur du site est peut-être éteint. Réessayez dans quelques minutes, ou utilisez le Wi-Fi du site si vous êtes sur place.', 'Réessayer');
+    });
+  }
+  $('internet').addEventListener('click', function (e) { e.preventDefault(); ouvrir(); });
+  $('wifi').addEventListener('click', function () { dejaWifi(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { occupe = false; ouvrir(); } });
+  window.addEventListener('hashchange', ouvrir);
+  ouvrir();
+})();
+</script>
+</body>
+</html>
