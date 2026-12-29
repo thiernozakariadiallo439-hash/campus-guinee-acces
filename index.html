@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Campus Guinée · Ouverture</title>
+<title>Campus Guinée</title>
 <!-- Page fixe d'accès : elle essaie l'adresse Internet du site ; si elle ne répond pas, elle ouvre l'adresse Wi-Fi.
-     La page voulue est écrite après « # » : cette partie de l'adresse n'est jamais envoyée au serveur qui héberge cette page. -->
+     La page voulue est écrite après « # » : cette partie de l'adresse n'est jamais envoyée au serveur qui héberge cette page.
+     2026-12-29 (client : « enlève-moi cette chose-là, ça rentre directement dans la page ») : plus d'écran « Ouverture… Recherche en cours ».
+     Fond blanc, puis la page voulue ; la carte ne paraît que si le site ne répond pas. -->
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px 14px;background:linear-gradient(180deg,#EAF2FF,#F7FAFF 60%);font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#0B1B4A}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px 14px;background:#fff;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#0B1B4A}
 main{width:min(30rem,100%);overflow:hidden;border:1px solid #D7E4F8;border-radius:24px;background:#fff;box-shadow:0 30px 60px -34px rgba(11,67,174,.6)}
 .logo{display:flex;align-items:center;justify-content:center;padding:20px 22px 18px}
 .logo img{display:block;width:auto;height:50px}
@@ -39,23 +41,26 @@ p{margin:0;color:#43536F;font-size:16px;line-height:1.6;text-wrap:pretty}
 </style>
 </head>
 <body>
-<main>
+<noscript><p style="margin:2rem">Activez JavaScript pour ouvrir Campus Guinée.</p></noscript>
+<main hidden>
   <div class="logo"><img src="logo.png" alt="Campus Guinée"></div>
   <div class="bandeau"><div class="tete">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
-    <h1 id="titre">Ouverture de votre page</h1>
+    <h1 id="titre">Le site ne répond pas</h1>
   </div></div>
   <div class="corps">
-    <p id="texte" role="status" aria-live="polite">Nous cherchons l’adresse qui répond. Cela prend quelques secondes.</p>
-    <a class="bt tourne" id="internet" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span id="libelle">Recherche en cours</span></a>
+    <p id="texte" role="status" aria-live="polite">Réessayez dans quelques minutes.</p>
+    <a class="bt" id="internet" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span id="libelle">Réessayer</span></a>
     <a class="autre" id="wifi" href="#" hidden>Ouvrir par le Wi-Fi du site</a>
   </div>
 </main>
 <script>
 (function () {
   'use strict';
-  var $ = function (i) { return document.getElementById(i); }, ATTENTE = 12000, adresses = null, occupe = false;
+  var $ = function (i) { return document.getElementById(i); }, ATTENTE = 7000, adresses = null, occupe = false;
+  /* la carte ne se montre que pour dire qu'il y a un problème */
   function dire(titre, texte, libelle, tourne) {
+    document.querySelector('main').hidden = false;
     $('titre').textContent = titre; $('texte').textContent = texte; $('libelle').textContent = libelle;
     $('internet').classList.toggle('tourne', !!tourne);
   }
@@ -77,42 +82,51 @@ p{margin:0;color:#43536F;font-size:16px;line-height:1.6;text-wrap:pretty}
     if (!t && !w) { throw new Error('vide'); }
     return { tunnel: t ? t + '/cursus-maths' : '', wifi: w ? w + '/cursus-maths' : '' };
   }
-  /* l'adresse du jour : lue à la source (toujours fraîche), sinon la copie voisine de cette page */
-  function trouver() {
+  /* l'adresse du jour, lue à deux endroits en même temps : la copie voisine (la plus rapide) et la source chez GitHub (toujours fraîche).
+     La première adresse qui répond est ouverte. */
+  function copie() { return lire('adresse.json?t=' + Date.now()).then(valider); }
+  function source() {
     var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname), depot = location.pathname.split('/')[1];
-    var copie = function () { return lire('adresse.json?t=' + Date.now()).then(valider); };
-    if (!m || !depot) { return copie(); }
-    return lire('https://api.github.com/repos/' + m[1] + '/' + depot + '/contents/adresse.json', { headers: { Accept: 'application/vnd.github.raw+json' } }).then(valider).catch(copie);
+    return m && depot ? lire('https://api.github.com/repos/' + m[1] + '/' + depot + '/contents/adresse.json', { headers: { Accept: 'application/vnd.github.raw+json' } }).then(valider) : Promise.reject(new Error('hors GitHub'));
+  }
+  function premiere() {
+    var essais = {};
+    function essayer(a) {
+      adresses = a;
+      if (!a.tunnel) { throw new Error('sans tunnel'); }
+      if (!essais[a.tunnel]) { essais[a.tunnel] = lire(a.tunnel + '/public/acces-ping.php').then(function (r) { if (r !== 'campus-ok') { throw new Error('autre'); } return a.tunnel; }); }
+      return essais[a.tunnel];
+    }
+    return new Promise(function (oui, non) {
+      var reste = 2, rate = function () { if (--reste === 0) { non(new Error('aucune adresse')); } };
+      copie().then(essayer).then(oui, rate);
+      source().then(essayer).then(oui, rate);
+    });
   }
   function dejaWifi(v) {   /* revenu en arrière après un essai Wi-Fi : on ne le renvoie pas dans la même impasse */
     try { if (v) { sessionStorage.setItem('cg-wifi', String(Date.now())); } return Date.now() - Number(sessionStorage.getItem('cg-wifi') || 0) < 120000; } catch (e) { return false; }
   }
-  function ouvrir() {
+  function ouvrir(demande) {
     if (occupe) { return; }
     occupe = true;
-    var fini = function () { occupe = false; };
-    dire('Ouverture de votre page', 'Nous cherchons l’adresse qui répond. Cela prend quelques secondes.', 'Recherche en cours', true);
-    trouver().then(function (a) {
-      adresses = a;
-      $('wifi').hidden = !a.wifi; $('wifi').href = a.wifi ? a.wifi + chemin() : '#';
-      if (!a.tunnel) { throw new Error('sans tunnel'); }
-      return lire(a.tunnel + '/public/acces-ping.php').then(function (r) { if (r !== 'campus-ok') { throw new Error('autre'); } location.replace(a.tunnel + chemin()); });
-    }).catch(function () {
-      fini();
+    if (demande === true) { dire('Un instant', 'Nouvel essai en cours.', 'Un instant', true); }   /* seulement après « Réessayer » */
+    premiere().then(function (tunnel) { location.replace(tunnel + chemin()); }).catch(function () {
+      occupe = false;
+      $('wifi').hidden = !(adresses && adresses.wifi); $('wifi').href = adresses && adresses.wifi ? adresses.wifi + chemin() : '#';
       if (navigator.onLine === false) { dire('Pas de connexion Internet', 'Activez le Wi-Fi ou les données mobiles, puis réessayez.', 'Réessayer'); return; }
       if (adresses && adresses.wifi && !dejaWifi()) {
         dejaWifi(true);
-        dire('Ouverture par le Wi-Fi', 'L’adresse Internet ne répond pas. Nous ouvrons votre page par le Wi-Fi du site.', 'Réessayer');
+        dire('Ouverture par le Wi-Fi', 'L’adresse Internet ne répond pas. Votre page s’ouvre par le Wi-Fi du site.', 'Réessayer');
         location.href = adresses.wifi + chemin();
         return;
       }
       dire('Le site ne répond pas', 'L’ordinateur du site est peut-être éteint. Réessayez dans quelques minutes, ou utilisez le Wi-Fi du site si vous êtes sur place.', 'Réessayer');
     });
   }
-  $('internet').addEventListener('click', function (e) { e.preventDefault(); ouvrir(); });
+  $('internet').addEventListener('click', function (e) { e.preventDefault(); ouvrir(true); });
   $('wifi').addEventListener('click', function () { dejaWifi(true); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) { occupe = false; ouvrir(); } });
-  window.addEventListener('hashchange', ouvrir);
+  window.addEventListener('hashchange', function () { ouvrir(); });
   ouvrir();
 })();
 </script>
